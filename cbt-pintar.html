@@ -1,0 +1,1488 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CBT Pintar — Online & Offline</title>
+  <style>
+    :root {
+      --primary: #1d4ed8;
+      --primary-dark: #1e40af;
+      --primary-soft: #eff6ff;
+      --success: #15803d;
+      --success-soft: #dcfce7;
+      --warning: #b45309;
+      --warning-soft: #fef3c7;
+      --danger: #b91c1c;
+      --danger-soft: #fee2e2;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --radius: 14px;
+      --font-size-soal: 17px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 16px;
+      flex: 1;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+      margin-bottom: 16px;
+    }
+
+    .header-bar {
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+
+    .header-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 18px;
+      color: var(--primary);
+    }
+
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      border: 1px solid transparent;
+    }
+
+    .badge-online { background: var(--success-soft); color: var(--success); border-color: #bbf7d0; }
+    .badge-offline { background: var(--warning-soft); color: var(--warning); border-color: #fde68a; }
+    .badge-info { background: var(--primary-soft); color: var(--primary); border-color: #bfdbfe; }
+
+    button, .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 16px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.15s ease;
+      min-height: 42px;
+    }
+
+    button:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover:not(:disabled) { background: var(--primary-dark); }
+    .btn-success { background: var(--success); color: #fff; }
+    .btn-warning { background: var(--warning); color: #fff; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-outline { background: #fff; color: var(--text); border-color: var(--border); }
+    .btn-outline:hover:not(:disabled) { background: #f8fafc; }
+    .btn-sm { padding: 7px 12px; font-size: 13px; min-height: 36px; }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      background: #f1f5f9;
+      padding: 6px;
+      border-radius: 12px;
+      margin-bottom: 18px;
+    }
+
+    .tab-btn {
+      background: transparent;
+      color: var(--muted);
+      border-radius: 9px;
+      min-height: 40px;
+    }
+
+    .tab-btn.active {
+      background: #fff;
+      color: var(--primary);
+      box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+    }
+
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: #334155;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 11px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      font-size: 15px;
+      background: #fff;
+      color: var(--text);
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.12);
+    }
+
+    textarea { min-height: 84px; resize: vertical; }
+
+    .form-group { margin-bottom: 14px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+
+    .stat-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+    }
+    .stat-label { font-size: 12px; color: var(--muted); font-weight: 600; }
+    .stat-val { font-size: 24px; font-weight: 800; margin-top: 4px; color: var(--primary); }
+
+    .nav-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(44px, 1fr));
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .q-num {
+      height: 42px;
+      border-radius: 10px;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      font-weight: 700;
+      font-size: 14px;
+      min-height: 42px;
+      padding: 0;
+    }
+
+    .q-num.answered { background: var(--success-soft); border-color: #86efac; color: var(--success); }
+    .q-num.doubt { background: var(--warning-soft); border-color: #fcd34d; color: var(--warning); }
+    .q-num.current { outline: 3px solid var(--primary); outline-offset: 1px; }
+
+    .option-card {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 13px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      margin-bottom: 10px;
+      cursor: pointer;
+      background: #fff;
+      transition: 0.15s;
+    }
+
+    .option-card:hover { border-color: #93c5fd; background: #f8fafc; }
+    .option-card.selected { border-color: var(--primary); background: var(--primary-soft); }
+    .option-card input { width: auto; margin-top: 3px; }
+
+    .soal-teks { font-size: var(--font-size-soal); font-weight: 600; margin-bottom: 16px; }
+
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th, td { padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: left; }
+    th { background: #f8fafc; font-weight: 700; color: #334155; }
+
+    .hidden { display: none !important; }
+
+    .alert {
+      padding: 12px 14px;
+      border-radius: 10px;
+      margin-bottom: 14px;
+      font-size: 14px;
+      font-weight: 500;
+    }
+    .alert-info { background: var(--primary-soft); color: var(--primary-dark); border: 1px solid #bfdbfe; }
+    .alert-success { background: var(--success-soft); color: var(--success); border: 1px solid #bbf7d0; }
+    .alert-warning { background: var(--warning-soft); color: var(--warning); border: 1px solid #fde68a; }
+
+    .app-footer {
+      text-align: center;
+      padding: 12px 16px;
+      font-size: 11px;
+      color: var(--muted);
+      border-top: 1px solid var(--border);
+      background: var(--card);
+    }
+
+    @media print {
+      .no-print, .header-bar, .app-footer { display: none !important; }
+      body { background: #fff; }
+      .card { box-shadow: none; border: 1px solid #ddd; }
+    }
+  </style>
+</head>
+<body>
+  <header class="header-bar no-print">
+    <div class="header-inner">
+      <div class="brand">
+        <span>📝 CBT Pintar</span>
+      </div>
+      <div class="badges">
+        <span id="netBadge" class="badge badge-online">● Online</span>
+        <span id="saveBadge" class="badge badge-info">💾 Tersimpan di Perangkat</span>
+        <button id="btnLogout" class="btn btn-outline btn-sm hidden" onclick="logout()">Keluar</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- HALAMAN LOGIN -->
+    <section id="loginView" class="card" style="max-width: 540px; margin: 24px auto;">
+      <h1 style="font-size: 22px; margin-bottom: 6px;">Masuk Aplikasi CBT</h1>
+      <p style="color: var(--muted); font-size: 14px; margin-bottom: 16px;">
+        Pilih peran Anda. Data otomatis tersimpan di perangkat sehingga tetap bisa dipakai saat offline.
+      </p>
+
+      <div class="tabs">
+        <button id="tabSiswa" class="tab-btn active" onclick="switchLoginTab('siswa')">🎓 Siswa</button>
+        <button id="tabGuru" class="tab-btn" onclick="switchLoginTab('guru')">👩‍🏫 Guru / Admin</button>
+      </div>
+
+      <!-- FORM LOGIN SISWA -->
+      <form id="formLoginSiswa" onsubmit="loginSiswa(event)">
+        <div class="form-group">
+          <label for="siswaNama">Nama Lengkap Siswa *</label>
+          <input id="siswaNama" type="text" placeholder="Contoh: Budi Santoso" required />
+        </div>
+        <div class="grid-2">
+          <div class="form-group">
+            <label for="siswaNis">NIS / NISN *</label>
+            <input id="siswaNis" type="text" placeholder="Contoh: 2026001" required />
+          </div>
+          <div class="form-group">
+            <label for="siswaKelas">Kelas *</label>
+            <input id="siswaKelas" type="text" placeholder="Contoh: 6A atau X IPA 1" required />
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="siswaToken">Token Ujian (jika diminta guru)</label>
+          <input id="siswaToken" type="text" placeholder="Kosongkan jika ujian tidak memakai token" />
+        </div>
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <button type="submit" class="btn btn-primary" style="flex:1;">Masuk Dashboard Siswa</button>
+          <button type="button" class="btn btn-outline" onclick="isiDemoSiswa()">Isi Contoh</button>
+        </div>
+      </form>
+
+      <!-- FORM LOGIN GURU -->
+      <form id="formLoginGuru" class="hidden" onsubmit="loginGuru(event)">
+        <div class="alert alert-info">
+          Akun bawaan: Username <strong>admin</strong> &amp; PIN <strong>1234</strong> (dapat diubah di menu Pengaturan).
+        </div>
+        <div class="form-group">
+          <label for="guruUser">Username Guru / Admin</label>
+          <input id="guruUser" type="text" value="admin" required />
+        </div>
+        <div class="form-group">
+          <label for="guruPin">PIN / Sandi</label>
+          <input id="guruPin" type="password" placeholder="Masukkan PIN" required />
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%;">Masuk Dashboard Guru</button>
+      </form>
+    </section>
+
+    <!-- DASHBOARD SISWA -->
+    <section id="siswaDashboard" class="hidden">
+      <div class="card">
+        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px;">
+          <div>
+            <h2 id="siswaGreeting" style="font-size:20px;">Halo, Siswa</h2>
+            <p id="siswaMeta" style="color:var(--muted); font-size:14px;"></p>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="btn btn-outline btn-sm" onclick="exportDataJSON()">⬇️ Ekspor Data (.json)</button>
+            <label class="btn btn-outline btn-sm" style="margin:0; cursor:pointer;">
+              ⬆️ Impor Paket (.json)
+              <input type="file" accept=".json" style="display:none;" onchange="importDataJSON(event)" />
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 style="font-size:17px; margin-bottom:12px;">Daftar Paket Ujian</h3>
+        <div id="daftarUjianSiswa" class="grid-2"></div>
+      </div>
+
+      <div class="card">
+        <h3 style="font-size:17px; margin-bottom:12px;">Riwayat Hasil Ujian Saya</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Paket Ujian</th>
+                <th>Mapel</th>
+                <th>Nilai</th>
+                <th>Status</th>
+                <th>Waktu</th>
+              </tr>
+            </thead>
+            <tbody id="riwayatSiswaBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- RUANG UJIAN SISWA -->
+    <section id="examView" class="hidden">
+      <div class="card no-print">
+        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px;">
+          <div>
+            <h2 id="examTitle" style="font-size:19px;">Ujian</h2>
+            <p id="examStudentInfo" style="color:var(--muted); font-size:13px;"></p>
+          </div>
+          <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+            <div class="badge badge-info">
+              <span>⏱️ Sisa Waktu:</span>
+              <strong id="timerDisplay" style="font-size:15px;">00:00</strong>
+            </div>
+            <button class="btn btn-outline btn-sm" onclick="ubahUkuranHuruf(-2)">A-</button>
+            <button class="btn btn-outline btn-sm" onclick="ubahUkuranHuruf(2)">A+</button>
+            <button class="btn btn-danger btn-sm" onclick="konfirmasiSelesaiUjian()">Selesai Ujian</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-2" style="grid-template-columns: minmax(0, 2fr) minmax(260px, 1fr); align-items:start;">
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+            <span id="soalCounter" class="badge badge-info">Soal 1</span>
+            <span id="soalTipeBadge" class="badge badge-offline">Pilihan Ganda</span>
+          </div>
+
+          <div id="soalTeks" class="soal-teks"></div>
+          <div id="opsiContainer"></div>
+
+          <div style="display:flex; flex-wrap:wrap; justify-content:space-between; gap:10px; margin-top:18px; padding-top:14px; border-top:1px solid var(--border);">
+            <button id="btnPrev" class="btn btn-outline" onclick="pindahSoal(-1)">← Sebelumnya</button>
+            <button id="btnRagu" class="btn btn-warning" onclick="toggleRagu()">❓ Ragu-Ragu</button>
+            <button id="btnNext" class="btn btn-primary" onclick="pindahSoal(1)">Berikutnya →</button>
+          </div>
+        </div>
+
+        <div class="card no-print">
+          <h3 style="font-size:15px; margin-bottom:6px;">Navigasi Nomor Soal</h3>
+          <p style="font-size:12px; color:var(--muted); margin-bottom:10px;">
+            Hijau = Dijawab · Kuning = Ragu-ragu · Putih = Belum dijawab
+          </p>
+          <div id="navNomorSoal" class="nav-grid"></div>
+          <p style="font-size:12px; color:var(--muted); margin-top:14px;">
+            Pintasan keyboard (Windows): <strong>A–E</strong> pilih opsi, <strong>← / →</strong> pindah soal, <strong>R</strong> ragu-ragu.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- DASHBOARD GURU -->
+    <section id="guruDashboard" class="hidden">
+      <div class="card">
+        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px;">
+          <div>
+            <h2 style="font-size:20px;">Dashboard Guru / Admin</h2>
+            <p style="color:var(--muted); font-size:14px;">Kelola paket ujian, bank soal, pantau rekap nilai, dan sinkronkan data offline.</p>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="btn btn-outline btn-sm" onclick="exportDataJSON()">⬇️ Ekspor Semua (.json)</button>
+            <label class="btn btn-outline btn-sm" style="margin:0; cursor:pointer;">
+              ⬆️ Impor Data (.json)
+              <input type="file" accept=".json" style="display:none;" onchange="importDataJSON(event)" />
+            </label>
+            <button class="btn btn-success btn-sm" onclick="exportHasilCSV()">📊 Ekspor Nilai (.csv)</button>
+            <button class="btn btn-outline btn-sm" onclick="window.print()">🖨️ Cetak</button>
+          </div>
+        </div>
+
+        <div class="grid-4" style="margin-top:16px;">
+          <div class="stat-box">
+            <div class="stat-label">TOTAL PAKET UJIAN</div>
+            <div id="statPaket" class="stat-val">0</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">TOTAL BANK SOAL</div>
+            <div id="statSoal" class="stat-val">0</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">HASIL TERKUMPUL</div>
+            <div id="statHasil" class="stat-val">0</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">RATA-RATA NILAI</div>
+            <div id="statRata" class="stat-val">0</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- FORM TAMBAH / EDIT PAKET UJIAN -->
+      <div class="card no-print">
+        <h3 id="formPaketTitle" style="font-size:17px; margin-bottom:12px;">Buat Paket Ujian Baru</h3>
+        <form id="formPaket" onsubmit="simpanPaket(event)">
+          <input type="hidden" id="paketEditId" />
+          <div class="grid-3">
+            <div class="form-group">
+              <label for="paketJudul">Judul Ujian *</label>
+              <input id="paketJudul" type="text" placeholder="Contoh: Sumatif Tengah Semester PJOK" required />
+            </div>
+            <div class="form-group">
+              <label for="paketMapel">Mata Pelajaran *</label>
+              <input id="paketMapel" type="text" placeholder="Contoh: PJOK" required />
+            </div>
+            <div class="form-group">
+              <label for="paketKelas">Target Kelas *</label>
+              <input id="paketKelas" type="text" placeholder="Contoh: Kelas 5 / Semua" required />
+            </div>
+          </div>
+
+          <div class="grid-4">
+            <div class="form-group">
+              <label for="paketDurasi">Durasi (Menit) *</label>
+              <input id="paketDurasi" type="number" min="1" max="300" value="30" required />
+            </div>
+            <div class="form-group">
+              <label for="paketKkm">KKM / Nilai Lulus</label>
+              <input id="paketKkm" type="number" min="0" max="100" value="75" required />
+            </div>
+            <div class="form-group">
+              <label for="paketToken">Token Ujian (Opsional)</label>
+              <input id="paketToken" type="text" placeholder="Contoh: UJIAN5A" />
+            </div>
+            <div class="form-group">
+              <label for="paketStatus">Status Ujian</label>
+              <select id="paketStatus">
+                <option value="aktif">Aktif (Bisa Dikerjakan)</option>
+                <option value="nonaktif">Ditutup / Draft</option>
+              </select>
+            </div>
+          </div>
+
+          <div style="display:flex; gap:16px; flex-wrap:wrap; margin-bottom:14px;">
+            <label style="display:inline-flex; align-items:center; gap:8px; font-weight:500; margin:0;">
+              <input id="paketAcakSoal" type="checkbox" style="width:auto;" /> Acak urutan soal
+            </label>
+            <label style="display:inline-flex; align-items:center; gap:8px; font-weight:500; margin:0;">
+              <input id="paketAcakOpsi" type="checkbox" style="width:auto;" /> Acak pilihan jawaban (PG)
+            </label>
+          </div>
+
+          <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            <button type="submit" class="btn btn-primary">Simpan Paket Ujian</button>
+            <button type="button" class="btn btn-outline" onclick="resetFormPaket()">Bersihkan Form</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- DAFTAR PAKET & KELOLA SOAL -->
+      <div class="card no-print">
+        <h3 style="font-size:17px; margin-bottom:12px;">Daftar Paket Ujian &amp; Bank Soal</h3>
+        <div id="daftarPaketGuru"></div>
+      </div>
+
+      <!-- FORM TAMBAH SOAL -->
+      <div id="panelKelolaSoal" class="card no-print hidden">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
+          <h3 id="kelolaSoalTitle" style="font-size:17px;">Kelola Soal</h3>
+          <button class="btn btn-outline btn-sm" onclick="tutupKelolaSoal()">Tutup Panel Soal</button>
+        </div>
+
+        <form id="formSoal" onsubmit="simpanSoal(event)" style="margin-bottom:18px; padding-bottom:18px; border-bottom:1px solid var(--border);">
+          <input type="hidden" id="soalPaketId" />
+          <div class="grid-3">
+            <div class="form-group">
+              <label for="soalTipe">Tipe Soal</label>
+              <select id="soalTipe" onchange="renderInputJawabanSoal()">
+                <option value="pg">Pilihan Ganda (A–D)</option>
+                <option value="bs">Benar / Salah</option>
+                <option value="isian">Isian Singkat / Esai</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="soalBobot">Bobot / Poin</label>
+              <input id="soalBobot" type="number" min="1" value="1" required />
+            </div>
+            <div id="kunciContainer" class="form-group"></div>
+          </div>
+
+          <div class="form-group">
+            <label for="soalPertanyaan">Pertanyaan / Butir Soal *</label>
+            <textarea id="soalPertanyaan" placeholder="Tuliskan pertanyaan dengan jelas..." required></textarea>
+          </div>
+
+          <div id="opsiInputContainer" class="grid-2" style="margin-bottom:14px;"></div>
+
+          <button type="submit" class="btn btn-success">+ Tambah Butir Soal</button>
+        </form>
+
+        <div id="listSoalPaket"></div>
+      </div>
+
+      <!-- REKAP NILAI SISWA -->
+      <div class="card">
+        <h3 style="font-size:17px; margin-bottom:12px;">Rekap Hasil &amp; Nilai Siswa</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Nama Siswa</th>
+                <th>NIS/NISN</th>
+                <th>Kelas</th>
+                <th>Paket Ujian</th>
+                <th>Nilai</th>
+                <th>Status</th>
+                <th class="no-print">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="rekapNilaiBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- PENGATURAN PIN GURU -->
+      <div class="card no-print">
+        <h3 style="font-size:17px; margin-bottom:12px;">Pengaturan Akun Guru</h3>
+        <form onsubmit="ubahPinGuru(event)" class="grid-3" style="align-items:end;">
+          <div class="form-group" style="margin:0;">
+            <label for="pinBaru">PIN Guru Baru</label>
+            <input id="pinBaru" type="text" placeholder="Minimal 4 karakter" required />
+          </div>
+          <button type="submit" class="btn btn-outline">Simpan PIN Baru</button>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    Aplikasi ini dirancang oleh: Aloysius D. Da Silva, S.Pd.,Gr
+  </footer>
+
+  <script>
+    const STORAGE_KEY = "cbt_pintar_data_v1";
+    const SESSION_KEY = "cbt_pintar_session_v1";
+
+    const defaultData = {
+      guru: { username: "admin", pin: "1234" },
+      packages: [
+        {
+          id: "pkt-contoh-1",
+          judul: "Latihan Pengetahuan Umum & Literasi",
+          mapel: "Umum",
+          kelas: "Semua Kelas",
+          durasi: 15,
+          kkm: 75,
+          token: "",
+          status: "aktif",
+          acakSoal: false,
+          acakOpsi: false,
+          questions: [
+            {
+              id: "s-1",
+              tipe: "pg",
+              bobot: 1,
+              teks: "Ibu kota negara Indonesia yang baru ditetapkan melalui UU IKN adalah...",
+              options: ["Jakarta", "Nusantara", "Balikpapan", "Surabaya"],
+              kunci: "1"
+            },
+            {
+              id: "s-2",
+              tipe: "bs",
+              bobot: 1,
+              teks: "Pemanasan sebelum olahraga membantu menyiapkan otot dan mengurangi risiko cedera.",
+              options: ["Benar", "Salah"],
+              kunci: "0"
+            },
+            {
+              id: "s-3",
+              tipe: "isian",
+              bobot: 1,
+              teks: "Sebutkan satu sikap sportif saat mengikuti pertandingan atau ujian!",
+              options: [],
+              kunci: "jujur"
+            }
+          ]
+        }
+      ],
+      results: []
+    };
+
+    let state = loadState();
+    let session = loadSession();
+    let activeExam = null;
+    let timerInterval = null;
+    let currentQuestionIdx = 0;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(defaultData));
+          return structuredClone(defaultData);
+        }
+        return JSON.parse(raw);
+      } catch {
+        return structuredClone(defaultData);
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      const badge = document.getElementById("saveBadge");
+      if (badge) {
+        badge.textContent = "💾 Tersimpan di Perangkat";
+        badge.className = "badge badge-info";
+      }
+    }
+
+    function loadSession() {
+      try {
+        return JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
+      } catch {
+        return null;
+      }
+    }
+
+    function saveSession(val) {
+      session = val;
+      if (val) localStorage.setItem(SESSION_KEY, JSON.stringify(val));
+      else localStorage.removeItem(SESSION_KEY);
+    }
+
+    function updateNetworkBadge() {
+      const badge = document.getElementById("netBadge");
+      if (!badge) return;
+      if (navigator.onLine) {
+        badge.textContent = "● Online";
+        badge.className = "badge badge-online";
+      } else {
+        badge.textContent = "○ Mode Offline";
+        badge.className = "badge badge-offline";
+      }
+    }
+
+    window.addEventListener("online", updateNetworkBadge);
+    window.addEventListener("offline", updateNetworkBadge);
+
+    function switchLoginTab(role) {
+      const isSiswa = role === "siswa";
+      document.getElementById("tabSiswa").classList.toggle("active", isSiswa);
+      document.getElementById("tabGuru").classList.toggle("active", !isSiswa);
+      document.getElementById("formLoginSiswa").classList.toggle("hidden", !isSiswa);
+      document.getElementById("formLoginGuru").classList.toggle("hidden", isSiswa);
+    }
+
+    function isiDemoSiswa() {
+      document.getElementById("siswaNama").value = "Rina Amelia";
+      document.getElementById("siswaNis").value = "2026101";
+      document.getElementById("siswaKelas").value = "6B";
+    }
+
+    function loginSiswa(e) {
+      e.preventDefault();
+      const nama = document.getElementById("siswaNama").value.trim();
+      const nis = document.getElementById("siswaNis").value.trim();
+      const kelas = document.getElementById("siswaKelas").value.trim();
+      const token = document.getElementById("siswaToken").value.trim();
+      if (!nama || !nis || !kelas) return;
+      saveSession({ role: "siswa", nama, nis, kelas, token });
+      renderApp();
+    }
+
+    function loginGuru(e) {
+      e.preventDefault();
+      const user = document.getElementById("guruUser").value.trim();
+      const pin = document.getElementById("guruPin").value.trim();
+      if (user === state.guru.username && pin === state.guru.pin) {
+        saveSession({ role: "guru", username: user });
+        renderApp();
+      } else {
+        alert("Username atau PIN Guru salah!");
+      }
+    }
+
+    function logout() {
+      if (timerInterval) clearInterval(timerInterval);
+      activeExam = null;
+      saveSession(null);
+      renderApp();
+    }
+
+    function renderApp() {
+      updateNetworkBadge();
+      const loginView = document.getElementById("loginView");
+      const siswaDash = document.getElementById("siswaDashboard");
+      const guruDash = document.getElementById("guruDashboard");
+      const examView = document.getElementById("examView");
+      const btnLogout = document.getElementById("btnLogout");
+
+      loginView.classList.add("hidden");
+      siswaDash.classList.add("hidden");
+      guruDash.classList.add("hidden");
+      examView.classList.add("hidden");
+      btnLogout.classList.add("hidden");
+
+      if (!session) {
+        loginView.classList.remove("hidden");
+        return;
+      }
+
+      btnLogout.classList.remove("hidden");
+      if (session.role === "siswa") {
+        renderSiswaDashboard();
+        siswaDash.classList.remove("hidden");
+      } else {
+        renderGuruDashboard();
+        guruDash.classList.remove("hidden");
+      }
+    }
+
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function renderSiswaDashboard() {
+      document.getElementById("siswaGreeting").textContent = `Halo, ${session.nama}`;
+      document.getElementById("siswaMeta").textContent = `NIS/NISN: ${session.nis} · Kelas: ${session.kelas}`;
+
+      const listEl = document.getElementById("daftarUjianSiswa");
+      const aktifPakets = state.packages.filter(p => p.status === "aktif");
+
+      if (aktifPakets.length === 0) {
+        listEl.innerHTML = `<p style="color:var(--muted);">Belum ada paket ujian aktif saat ini.</p>`;
+      } else {
+        listEl.innerHTML = aktifPakets.map(pkg => {
+          const sudah = state.results.find(r => r.packageId === pkg.id && r.nis === session.nis);
+          return `
+            <div class="stat-box" style="background:#fff;">
+              <div style="display:flex; justify-content:space-between; gap:8px; align-items:start;">
+                <div>
+                  <div style="font-weight:700; font-size:16px;">${escapeHtml(pkg.judul)}</div>
+                  <div style="font-size:13px; color:var(--muted); margin-top:4px;">
+                    Mapel: <strong>${escapeHtml(pkg.mapel)}</strong> · Kelas: ${escapeHtml(pkg.kelas)}<br/>
+                    Durasi: ${pkg.durasi} menit · Jumlah Soal: ${pkg.questions.length} · KKM: ${pkg.kkm}
+                  </div>
+                </div>
+                <span class="badge ${sudah ? "badge-online" : "badge-info"}">${sudah ? "Selesai" : "Tersedia"}</span>
+              </div>
+              <div style="margin-top:14px;">
+                <button class="btn btn-primary btn-sm" onclick="mulaiUjian('${pkg.id}')">
+                  ${sudah ? "Kerjakan Ulang" : "Mulai Ujian"}
+                </button>
+              </div>
+            </div>
+          `;
+        }).join("");
+      }
+
+      const tbody = document.getElementById("riwayatSiswaBody");
+      const myResults = state.results.filter(r => r.nis === session.nis);
+      if (myResults.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5" style="color:var(--muted);">Belum ada riwayat nilai.</td></tr>`;
+      } else {
+        tbody.innerHTML = myResults.map(r => `
+          <tr>
+            <td>${escapeHtml(r.judul)}</td>
+            <td>${escapeHtml(r.mapel)}</td>
+            <td><strong>${r.nilai}</strong></td>
+            <td><span class="badge ${r.lulus ? "badge-online" : "badge-offline"}">${r.lulus ? "Lulus" : "Remedial"}</span></td>
+            <td>${escapeHtml(r.waktu)}</td>
+          </tr>
+        `).join("");
+      }
+    }
+
+    function mulaiUjian(packageId) {
+      const pkg = state.packages.find(p => p.id === packageId);
+      if (!pkg) return;
+      if (!pkg.questions || pkg.questions.length === 0) {
+        alert("Paket ujian ini belum memiliki soal.");
+        return;
+      }
+      if (pkg.token && pkg.token.trim() !== "") {
+        const inputToken = prompt("Masukkan Token Ujian untuk paket ini:");
+        if (!inputToken || inputToken.trim().toUpperCase() !== pkg.token.trim().toUpperCase()) {
+          alert("Token ujian tidak sesuai!");
+          return;
+        }
+      }
+
+      let soalList = pkg.questions.map(q => {
+        if (q.tipe === "pg" && pkg.acakOpsi && Array.isArray(q.options)) {
+          const indexed = q.options.map((text, idx) => ({ text, origIdx: String(idx) }));
+          const shuffled = shuffleArray(indexed);
+          return { ...q, displayOptions: shuffled };
+        }
+        return {
+          ...q,
+          displayOptions: (q.options || []).map((text, idx) => ({ text, origIdx: String(idx) }))
+        };
+      });
+
+      if (pkg.acakSoal) {
+        soalList = shuffleArray(soalList);
+      }
+
+      activeExam = {
+        packageId: pkg.id,
+        judul: pkg.judul,
+        mapel: pkg.mapel,
+        kkm: Number(pkg.kkm) || 75,
+        sisaDetik: (Number(pkg.durasi) || 15) * 60,
+        questions: soalList,
+        answers: {},
+        doubts: {}
+      };
+      currentQuestionIdx = 0;
+
+      document.getElementById("siswaDashboard").classList.add("hidden");
+      document.getElementById("examView").classList.remove("hidden");
+      document.getElementById("examTitle").textContent = pkg.judul;
+      document.getElementById("examStudentInfo").textContent = `${session.nama} (${session.nis}) — ${session.kelas}`;
+
+      renderSoalAktif();
+      renderNavNomor();
+      mulaiTimer();
+    }
+
+    function mulaiTimer() {
+      if (timerInterval) clearInterval(timerInterval);
+      updateTimerDisplay();
+      timerInterval = setInterval(() => {
+        if (!activeExam) return;
+        activeExam.sisaDetik -= 1;
+        updateTimerDisplay();
+        if (activeExam.sisaDetik <= 0) {
+          clearInterval(timerInterval);
+          selesaiUjian(true);
+        }
+      }, 1000);
+    }
+
+    function updateTimerDisplay() {
+      if (!activeExam) return;
+      const d = Math.max(0, activeExam.sisaDetik);
+      const m = String(Math.floor(d / 60)).padStart(2, "0");
+      const s = String(d % 60).padStart(2, "0");
+      document.getElementById("timerDisplay").textContent = `${m}:${s}`;
+    }
+
+    function ubahUkuranHuruf(delta) {
+      const current = parseInt(getComputedStyle(document.documentElement).getPropertyValue("--font-size-soal"), 10) || 17;
+      const next = Math.min(26, Math.max(14, current + delta));
+      document.documentElement.style.setProperty("--font-size-soal", `${next}px`);
+    }
+
+    function renderSoalAktif() {
+      const q = activeExam.questions[currentQuestionIdx];
+      document.getElementById("soalCounter").textContent = `Soal ${currentQuestionIdx + 1} dari ${activeExam.questions.length}`;
+      const labelTipe = q.tipe === "pg" ? "Pilihan Ganda" : q.tipe === "bs" ? "Benar / Salah" : "Isian Singkat";
+      document.getElementById("soalTipeBadge").textContent = labelTipe;
+      document.getElementById("soalTeks").textContent = q.teks;
+
+      const opsiBox = document.getElementById("opsiContainer");
+      const savedAns = activeExam.answers[q.id];
+
+      if (q.tipe === "isian") {
+        opsiBox.innerHTML = `
+          <div class="form-group">
+            <label>Jawaban Anda</label>
+            <textarea id="inputJawabanIsian" placeholder="Ketik jawaban Anda di sini..." oninput="simpanJawabanIsian(this.value)">${escapeHtml(savedAns || "")}</textarea>
+          </div>
+        `;
+      } else {
+        const huruf = ["A", "B", "C", "D", "E"];
+        opsiBox.innerHTML = q.displayOptions.map((opt, idx) => {
+          const isSel = String(savedAns) === String(opt.origIdx);
+          return `
+            <label class="option-card ${isSel ? "selected" : ""}" onclick="pilihOpsi('${q.id}', '${opt.origIdx}')">
+              <input type="radio" name="opt_${q.id}" ${isSel ? "checked" : ""} />
+              <span><strong>${huruf[idx] || idx + 1}.</strong> ${escapeHtml(opt.text)}</span>
+            </label>
+          `;
+        }).join("");
+      }
+
+      document.getElementById("btnPrev").disabled = currentQuestionIdx === 0;
+      document.getElementById("btnNext").disabled = currentQuestionIdx === activeExam.questions.length - 1;
+      document.getElementById("btnRagu").textContent = activeExam.doubts[q.id] ? "✓ Ditandai Ragu" : "❓ Ragu-Ragu";
+    }
+
+    function pilihOpsi(qId, origIdx) {
+      activeExam.answers[qId] = String(origIdx);
+      saveState();
+      renderSoalAktif();
+      renderNavNomor();
+    }
+
+    function simpanJawabanIsian(val) {
+      const q = activeExam.questions[currentQuestionIdx];
+      activeExam.answers[q.id] = val;
+      saveState();
+      renderNavNomor();
+    }
+
+    function toggleRagu() {
+      const q = activeExam.questions[currentQuestionIdx];
+      activeExam.doubts[q.id] = !activeExam.doubts[q.id];
+      renderSoalAktif();
+      renderNavNomor();
+    }
+
+    function pindahSoal(step) {
+      const next = currentQuestionIdx + step;
+      if (next >= 0 && next < activeExam.questions.length) {
+        currentQuestionIdx = next;
+        renderSoalAktif();
+        renderNavNomor();
+      }
+    }
+
+    function renderNavNomor() {
+      const nav = document.getElementById("navNomorSoal");
+      nav.innerHTML = activeExam.questions.map((q, idx) => {
+        const ans = activeExam.answers[q.id];
+        const hasAns = ans !== undefined && String(ans).trim() !== "";
+        const isDoubt = !!activeExam.doubts[q.id];
+        const isCur = idx === currentQuestionIdx;
+        let cls = "q-num";
+        if (isDoubt) cls += " doubt";
+        else if (hasAns) cls += " answered";
+        if (isCur) cls += " current";
+        return `<button type="button" class="${cls}" onclick="lompatSoal(${idx})">${idx + 1}</button>`;
+      }).join("");
+    }
+
+    function lompatSoal(idx) {
+      currentQuestionIdx = idx;
+      renderSoalAktif();
+      renderNavNomor();
+    }
+
+    function konfirmasiSelesaiUjian() {
+      const terjawab = activeExam.questions.filter(q => {
+        const a = activeExam.answers[q.id];
+        return a !== undefined && String(a).trim() !== "";
+      }).length;
+      const ragu = Object.values(activeExam.doubts).filter(Boolean).length;
+      const pesan = `Terjawab: ${terjawab}/${activeExam.questions.length} soal · Ragu-ragu: ${ragu} soal.\nYakin ingin mengumpulkan ujian sekarang?`;
+      if (confirm(pesan)) {
+        selesaiUjian(false);
+      }
+    }
+
+    function selesaiUjian(otomatis) {
+      if (timerInterval) clearInterval(timerInterval);
+      let totalBobot = 0;
+      let skorDiperoleh = 0;
+
+      activeExam.questions.forEach(q => {
+        const bobot = Number(q.bobot) || 1;
+        totalBobot += bobot;
+        const ans = activeExam.answers[q.id];
+        if (ans === undefined || ans === null) return;
+
+        if (q.tipe === "isian") {
+          const kunci = String(q.kunci || "").trim().toLowerCase();
+          const jawab = String(ans).trim().toLowerCase();
+          if (kunci && jawab && (jawab === kunci || jawab.includes(kunci))) {
+            skorDiperoleh += bobot;
+          }
+        } else {
+          if (String(ans) === String(q.kunci)) {
+            skorDiperoleh += bobot;
+          }
+        }
+      });
+
+      const nilai = totalBobot > 0 ? Math.round((skorDiperoleh / totalBobot) * 100) : 0;
+      const lulus = nilai >= activeExam.kkm;
+
+      state.results.unshift({
+        id: "res-" + Date.now(),
+        packageId: activeExam.packageId,
+        judul: activeExam.judul,
+        mapel: activeExam.mapel,
+        nama: session.nama,
+        nis: session.nis,
+        kelas: session.kelas,
+        nilai,
+        lulus,
+        otomatis,
+        waktu: new Date().toLocaleString("id-ID")
+      });
+      saveState();
+
+      const ringkasan = otomatis ? "Waktu habis! Jawaban Anda otomatis dikumpulkan." : "Ujian selesai!";
+      alert(`${ringkasan}\nNilai Anda: ${nilai} (${lulus ? "Lulus KKM" : "Belum Mencapai KKM"})`);
+
+      activeExam = null;
+      renderApp();
+    }
+
+    // --- BAGIAN GURU ---
+    function renderGuruDashboard() {
+      const totalSoal = state.packages.reduce((acc, p) => acc + (p.questions ? p.questions.length : 0), 0);
+      const totalHasil = state.results.length;
+      const rata = totalHasil > 0
+        ? Math.round(state.results.reduce((s, r) => s + Number(r.nilai || 0), 0) / totalHasil)
+        : 0;
+
+      document.getElementById("statPaket").textContent = state.packages.length;
+      document.getElementById("statSoal").textContent = totalSoal;
+      document.getElementById("statHasil").textContent = totalHasil;
+      document.getElementById("statRata").textContent = rata;
+
+      const listGuru = document.getElementById("daftarPaketGuru");
+      if (state.packages.length === 0) {
+        listGuru.innerHTML = `<p style="color:var(--muted);">Belum ada paket ujian. Buat paket baru di atas.</p>`;
+      } else {
+        listGuru.innerHTML = state.packages.map(pkg => `
+          <div class="stat-box" style="background:#fff; margin-bottom:10px;">
+            <div style="display:flex; flex-wrap:wrap; justify-content:space-between; gap:10px; align-items:center;">
+              <div>
+                <strong>${escapeHtml(pkg.judul)}</strong>
+                <span class="badge ${pkg.status === "aktif" ? "badge-online" : "badge-offline"}" style="margin-left:6px;">
+                  ${pkg.status === "aktif" ? "Aktif" : "Ditutup"}
+                </span>
+                <div style="font-size:13px; color:var(--muted); margin-top:4px;">
+                  Mapel: ${escapeHtml(pkg.mapel)} · Kelas: ${escapeHtml(pkg.kelas)} · Durasi: ${pkg.durasi} mnt · Soal: ${pkg.questions.length}
+                  ${pkg.token ? ` · Token: <strong>${escapeHtml(pkg.token)}</strong>` : ""}
+                </div>
+              </div>
+              <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                <button class="btn btn-primary btn-sm" onclick="bukaKelolaSoal('${pkg.id}')">📝 Soal (${pkg.questions.length})</button>
+                <button class="btn btn-outline btn-sm" onclick="editPaket('${pkg.id}')">Edit</button>
+                <button class="btn btn-outline btn-sm" onclick="duplikatPaket('${pkg.id}')">Duplikat</button>
+                <button class="btn btn-danger btn-sm" onclick="hapusPaket('${pkg.id}')">Hapus</button>
+              </div>
+            </div>
+          </div>
+        `).join("");
+      }
+
+      const rekapBody = document.getElementById("rekapNilaiBody");
+      if (state.results.length === 0) {
+        rekapBody.innerHTML = `<tr><td colspan="7" style="color:var(--muted);">Belum ada data nilai siswa.</td></tr>`;
+      } else {
+        rekapBody.innerHTML = state.results.map(r => `
+          <tr>
+            <td>${escapeHtml(r.nama)}</td>
+            <td>${escapeHtml(r.nis)}</td>
+            <td>${escapeHtml(r.kelas)}</td>
+            <td>${escapeHtml(r.judul)}</td>
+            <td><strong>${r.nilai}</strong></td>
+            <td><span class="badge ${r.lulus ? "badge-online" : "badge-offline"}">${r.lulus ? "Lulus" : "Remedial"}</span></td>
+            <td class="no-print">
+              <button class="btn btn-outline btn-sm" onclick="koreksiNilaiManual('${r.id}')">Ubah Nilai</button>
+            </td>
+          </tr>
+        `).join("");
+      }
+    }
+
+    function simpanPaket(e) {
+      e.preventDefault();
+      const editId = document.getElementById("paketEditId").value;
+      const payload = {
+        judul: document.getElementById("paketJudul").value.trim(),
+        mapel: document.getElementById("paketMapel").value.trim(),
+        kelas: document.getElementById("paketKelas").value.trim(),
+        durasi: Number(document.getElementById("paketDurasi").value) || 30,
+        kkm: Number(document.getElementById("paketKkm").value) || 75,
+        token: document.getElementById("paketToken").value.trim(),
+        status: document.getElementById("paketStatus").value,
+        acakSoal: document.getElementById("paketAcakSoal").checked,
+        acakOpsi: document.getElementById("paketAcakOpsi").checked
+      };
+
+      if (editId) {
+        const idx = state.packages.findIndex(p => p.id === editId);
+        if (idx !== -1) {
+          state.packages[idx] = { ...state.packages[idx], ...payload };
+        }
+      } else {
+        state.packages.unshift({
+          id: "pkt-" + Date.now(),
+          ...payload,
+          questions: []
+        });
+      }
+
+      saveState();
+      resetFormPaket();
+      renderGuruDashboard();
+    }
+
+    function editPaket(id) {
+      const pkg = state.packages.find(p => p.id === id);
+      if (!pkg) return;
+      document.getElementById("formPaketTitle").textContent = "Edit Paket Ujian";
+      document.getElementById("paketEditId").value = pkg.id;
+      document.getElementById("paketJudul").value = pkg.judul;
+      document.getElementById("paketMapel").value = pkg.mapel;
+      document.getElementById("paketKelas").value = pkg.kelas;
+      document.getElementById("paketDurasi").value = pkg.durasi;
+      document.getElementById("paketKkm").value = pkg.kkm;
+      document.getElementById("paketToken").value = pkg.token || "";
+      document.getElementById("paketStatus").value = pkg.status;
+      document.getElementById("paketAcakSoal").checked = !!pkg.acakSoal;
+      document.getElementById("paketAcakOpsi").checked = !!pkg.acakOpsi;
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function duplikatPaket(id) {
+      const pkg = state.packages.find(p => p.id === id);
+      if (!pkg) return;
+      const copy = structuredClone(pkg);
+      copy.id = "pkt-" + Date.now();
+      copy.judul = pkg.judul + " (Salinan)";
+      state.packages.unshift(copy);
+      saveState();
+      renderGuruDashboard();
+    }
+
+    function hapusPaket(id) {
+      if (!confirm("Hapus paket ujian ini beserta seluruh soalnya?")) return;
+      state.packages = state.packages.filter(p => p.id !== id);
+      saveState();
+      tutupKelolaSoal();
+      renderGuruDashboard();
+    }
+
+    function resetFormPaket() {
+      document.getElementById("formPaketTitle").textContent = "Buat Paket Ujian Baru";
+      document.getElementById("formPaket").reset();
+      document.getElementById("paketEditId").value = "";
+    }
+
+    function bukaKelolaSoal(packageId) {
+      const pkg = state.packages.find(p => p.id === packageId);
+      if (!pkg) return;
+      document.getElementById("panelKelolaSoal").classList.remove("hidden");
+      document.getElementById("kelolaSoalTitle").textContent = `Kelola Soal — ${pkg.judul}`;
+      document.getElementById("soalPaketId").value = pkg.id;
+      renderInputJawabanSoal();
+      renderListSoal(pkg);
+      document.getElementById("panelKelolaSoal").scrollIntoView({ behavior: "smooth" });
+    }
+
+    function tutupKelolaSoal() {
+      document.getElementById("panelKelolaSoal").classList.add("hidden");
+    }
+
+    function renderInputJawabanSoal() {
+      const tipe = document.getElementById("soalTipe").value;
+      const opsiBox = document.getElementById("opsiInputContainer");
+      const kunciBox = document.getElementById("kunciContainer");
+
+      if (tipe === "pg") {
+        opsiBox.innerHTML = `
+          <div class="form-group"><label>Pilihan A *</label><input id="optA" type="text" required /></div>
+          <div class="form-group"><label>Pilihan B *</label><input id="optB" type="text" required /></div>
+          <div class="form-group"><label>Pilihan C *</label><input id="optC" type="text" required /></div>
+          <div class="form-group"><label>Pilihan D *</label><input id="optD" type="text" required /></div>
+        `;
+        kunciBox.innerHTML = `
+          <label for="kunciPg">Kunci Jawaban</label>
+          <select id="kunciPg">
+            <option value="0">Pilihan A</option>
+            <option value="1">Pilihan B</option>
+            <option value="2">Pilihan C</option>
+            <option value="3">Pilihan D</option>
+          </select>
+        `;
+      } else if (tipe === "bs") {
+        opsiBox.innerHTML = "";
+        kunciBox.innerHTML = `
+          <label for="kunciBs">Kunci Jawaban</label>
+          <select id="kunciBs">
+            <option value="0">Benar</option>
+            <option value="1">Salah</option>
+          </select>
+        `;
+      } else {
+        opsiBox.innerHTML = "";
+        kunciBox.innerHTML = `
+          <label for="kunciIsian">Kata Kunci Jawaban (Opsional)</label>
+          <input id="kunciIsian" type="text" placeholder="Contoh: jujur" />
+        `;
+      }
+    }
+
+    function simpanSoal(e) {
+      e.preventDefault();
+      const pkgId = document.getElementById("soalPaketId").value;
+      const pkg = state.packages.find(p => p.id === pkgId);
+      if (!pkg) return;
+
+      const tipe = document.getElementById("soalTipe").value;
+      const bobot = Number(document.getElementById("soalBobot").value) || 1;
+      const teks = document.getElementById("soalPertanyaan").value.trim();
+      if (!teks) return;
+
+      let options = [];
+      let kunci = "";
+
+      if (tipe === "pg") {
+        options = [
+          document.getElementById("optA").value.trim(),
+          document.getElementById("optB").value.trim(),
+          document.getElementById("optC").value.trim(),
+          document.getElementById("optD").value.trim()
+        ];
+        kunci = document.getElementById("kunciPg").value;
+      } else if (tipe === "bs") {
+        options = ["Benar", "Salah"];
+        kunci = document.getElementById("kunciBs").value;
+      } else {
+        kunci = (document.getElementById("kunciIsian")?.value || "").trim();
+      }
+
+      pkg.questions.push({
+        id: "s-" + Date.now(),
+        tipe,
+        bobot,
+        teks,
+        options,
+        kunci
+      });
+
+      saveState();
+      document.getElementById("soalPertanyaan").value = "";
+      if (tipe === "pg") {
+        ["optA", "optB", "optC", "optD"].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) el.value = "";
+        });
+      }
+      renderListSoal(pkg);
+      renderGuruDashboard();
+    }
+
+    function renderListSoal(pkg) {
+      const box = document.getElementById("listSoalPaket");
+      if (!pkg.questions || pkg.questions.length === 0) {
+        box.innerHTML = `<p style="color:var(--muted);">Belum ada soal di paket ini.</p>`;
+        return;
+      }
+      box.innerHTML = pkg.questions.map((q, idx) => `
+        <div class="stat-box" style="background:#f8fafc; margin-bottom:8px;">
+          <div style="display:flex; justify-content:space-between; gap:8px; align-items:start;">
+            <div>
+              <strong>Soal ${idx + 1}</strong> (${q.tipe.toUpperCase()} · Bobot ${q.bobot})
+              <div style="margin-top:4px;">${escapeHtml(q.teks)}</div>
+            </div>
+            <button class="btn btn-danger btn-sm" onclick="hapusSoal('${pkg.id}', '${q.id}')">Hapus</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function hapusSoal(pkgId, soalId) {
+      const pkg = state.packages.find(p => p.id === pkgId);
+      if (!pkg) return;
+      pkg.questions = pkg.questions.filter(q => q.id !== soalId);
+      saveState();
+      renderListSoal(pkg);
+      renderGuruDashboard();
+    }
+
+    function koreksiNilaiManual(resId) {
+      const res = state.results.find(r => r.id === resId);
+      if (!res) return;
+      const input = prompt(`Masukkan nilai baru (0–100) untuk ${res.nama}:`, res.nilai);
+      if (input === null) return;
+      const num = Number(input);
+      if (Number.isNaN(num) || num < 0 || num > 100) {
+        alert("Nilai harus berupa angka antara 0 sampai 100.");
+        return;
+      }
+      res.nilai = Math.round(num);
+      res.lulus = res.nilai >= 75;
+      saveState();
+      renderGuruDashboard();
+    }
+
+    function ubahPinGuru(e) {
+      e.preventDefault();
+      const pinBaru = document.getElementById("pinBaru").value.trim();
+      if (pinBaru.length < 4) {
+        alert("PIN minimal 4 karakter.");
+        return;
+      }
+      state.guru.pin = pinBaru;
+      saveState();
+      document.getElementById("pinBaru").value = "";
+      alert("PIN Guru berhasil diperbarui.");
+    }
+
+    function exportDataJSON() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `cbt-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function importDataJSON(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result));
+          if (!Array.isArray(parsed.packages)) {
+            alert("Format file .json tidak sesuai.");
+            return;
+          }
+          // Gabungkan paket & hasil agar aman
+          const existingIds = new Set(state.packages.map(p => p.id));
+          parsed.packages.forEach(p => {
+            if (!existingIds.has(p.id)) state.packages.push(p);
+            else {
+              const i = state.packages.findIndex(x => x.id === p.id);
+              state.packages[i] = p;
+            }
+          });
+          if (Array.isArray(parsed.results)) {
+            const existingRes = new Set(state.results.map(r => r.id));
+            parsed.results.forEach(r => {
+              if (!existingRes.has(r.id)) state.results.push(r);
+            });
+          }
+          saveState();
+          alert("Data berhasil diimpor!");
+          renderApp();
+        } catch {
+          alert("Gagal membaca file .json.");
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = "";
+    }
+
+    function exportHasilCSV() {
+      if (state.results.length === 0) {
+        alert("Belum ada data nilai untuk diekspor.");
+        return;
+      }
+      const headers = ["Nama", "NIS/NISN", "Kelas", "Paket Ujian", "Mapel", "Nilai", "Status", "Waktu"];
+      const rows = state.results.map(r => [
+        r.nama,
+        r.nis,
+        r.kelas,
+        r.judul,
+        r.mapel,
+        r.nilai,
+        r.lulus ? "Lulus" : "Remedial",
+        r.waktu
+      ]);
+      const csv = [headers, ...rows]
+        .map(row => row.map(cell => `"${String(cell ?? "").replaceAll('"', '""')}"`).join(","))
+        .join("\n");
+
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `rekap-nilai-cbt-${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;");
+    }
+
+    document.addEventListener("keydown", (e) => {
+      if (!activeExam) return;
+      if (document.activeElement && ["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement.tagName)) return;
+
+      const key = e.key.toLowerCase();
+      if (key === "arrowright") {
+        e.preventDefault();
+        pindahSoal(1);
+      } else if (key === "arrowleft") {
+        e.preventDefault();
+        pindahSoal(-1);
+      } else if (key === "r") {
+        e.preventDefault();
+        toggleRagu();
+      } else if (["a", "b", "c", "d", "e"].includes(key)) {
+        const q = activeExam.questions[currentQuestionIdx];
+        if (q && q.tipe !== "isian" && q.displayOptions) {
+          const idx = ["a", "b", "c", "d", "e"].indexOf(key);
+          if (q.displayOptions[idx]) {
+            pilihOpsi(q.id, q.displayOptions[idx].origIdx);
+          }
+        }
+      }
+    });
+
+    renderApp();
+  </script>
+</body>
+</html>
